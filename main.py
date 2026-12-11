@@ -3,7 +3,8 @@
 
 Writes one line to /output/entry.txt. The popup admits the timing was
 chosen: unsaved deck, 40 tabs, boss on screen-share, for an update
-nobody will notice — with the only two buttons such popups ever offer.
+nobody will notice — with the only two buttons such popups ever offer:
+restart now, or restart mid-sentence.
 """
 
 import os
@@ -14,17 +15,20 @@ LINE = (
     "[Restart now] [Restart mid-sentence]"
 )
 
+MAX_CHARS = 199
+
 
 def check(line: str) -> str:
     """Enforce the gate locally: one line, 1-199 characters, not blank."""
-    if not 1 <= len(line) <= 199:
-        raise ValueError(f"line is {len(line)} chars, gate is 1-199")
+    if not 1 <= len(line) <= MAX_CHARS:
+        raise ValueError(f"line is {len(line)} chars, gate is 1-{MAX_CHARS}")
     if "\n" in line or not line.strip():
         raise ValueError("line must be a single non-blank line")
     return line
 
 
 def main() -> None:
+    # Deterministic: the same honest popup on every run, no network.
     line = check(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
